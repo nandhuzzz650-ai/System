@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02060f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#02060f;--panel:rgba(8,28,64,.72);--line:#3fa9ff;--glow:rgba(63,169,255,.55);--text:#d7ecff;--dim:#7fa6cc;--warn:#ff5d5d;--gold:#ffd25a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"],:root[data-theme="dark"]{--bg:#02060f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#02060f}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#0b2a5c 0%,var(--bg) 60%);color:var(--text);font-family:Rajdhani,"Segoe UI",sans-serif;font-size:18px;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1,h2,.hd{font-family:Orbitron,"Segoe UI",sans-serif;letter-spacing:.08em;margin:0}
+.win{position:relative;background:var(--panel);border:1.5px solid var(--line);box-shadow:0 0 18px var(--glow),inset 0 0 22px rgba(63,169,255,.12);padding:16px;margin-bottom:16px}
+.win::before,.win::after{content:"";position:absolute;width:12px;height:12px;border:2px solid #fff}
+.win::before{top:-4px;left:-4px;border-right:0;border-bottom:0}
+.win::after{bottom:-4px;right:-4px;border-left:0;border-top:0}
+.title{display:inline-block;border:1.5px solid var(--line);padding:4px 14px;margin:-34px 0 12px;background:var(--bg);font-family:Orbitron,sans-serif;font-size:14px;letter-spacing:.14em;text-shadow:0 0 8px var(--glow)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.name{font-family:Orbitron,sans-serif;font-size:20px;border:0;background:transparent;color:var(--text);width:100%;outline:none;text-shadow:0 0 8px var(--glow)}
+.lvl{text-align:center}.lvl b{display:block;font-family:Orbitron,sans-serif;font-size:44px;line-height:1;text-shadow:0 0 14px var(--glow)}
+.rank{font-family:Orbitron,sans-serif;color:var(--gold);font-size:15px}
+.bar{height:12px;border:1.5px solid var(--line);margin:10px 0 4px;background:rgba(0,0,0,.4)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1a6dff,#6fd0ff);box-shadow:0 0 10px var(--glow);transition:width .5s}
+.sub{color:var(--dim);font-size:15px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.stat{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(63,169,255,.25);padding:6px 0}
+.stat b{font-family:Orbitron,sans-serif;font-size:18px}
+.stat button{margin-left:8px;width:28px;height:28px;padding:0}
+button{font-family:Rajdhani,sans-serif;font-weight:700;font-size:17px;color:var(--text);background:rgba(63,169,255,.12);border:1.5px solid var(--line);padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){background:rgba(63,169,255,.3);box-shadow:0 0 10px var(--glow)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.q{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(63,169,255,.2)}
+.q:last-child{border-bottom:0}
+.chk{width:26px;height:26px;flex:none;border:1.5px solid var(--line);display:grid;place-items:center;padding:0;font-size:18px}
+.q.done .chk{background:var(--line);color:#02060f}
+.q.done .t{text-decoration:line-through;color:var(--dim)}
+.q .t{flex:1}.q .xp{font-family:Orbitron,sans-serif;font-size:13px;color:var(--gold)}
+.q .x{border:0;background:none;color:var(--dim);padding:0 4px}
+form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+input,select{font-family:Rajdhani,sans-serif;font-size:17px;color:var(--text);background:rgba(0,0,0,.4);border:1.5px solid var(--line);padding:8px;min-width:0}
+.row2{display:flex;gap:8px;grid-column:1/-1}.row2>*{flex:1}
+.penalty{color:var(--warn);border-color:var(--warn)}
+#alert{position:fixed;left:50%;top:calc(24px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(92vw,420px);z-index:20;display:none;text-align:center;cursor:pointer}
+#alert.on{display:block}
+#alert .hd{font-size:15px;margin-bottom:6px}
+.foot{display:flex;gap:8px;flex-wrap:wrap}
+.buy,.use{padding:4px 12px;font-size:15px}
+.gold{color:var(--gold)}
+#sform .row2 input{width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="win" style="margin-top:24px"><span class="title">STATUS</span>
+    <div class="top">
+      <div style="flex:1"><input class="name" id="name" aria-label="Player name" maxlength="20"><div class="rank" id="rank"></div><div class="sub" id="title">Title: Player</div></div>
+      <div class="lvl"><span class="sub">LEVEL</span><b id="lvl">1</b></div>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Experience"><i id="xpbar"></i></div>
+    <div class="sub" id="xptext"></div>
+    <div class="sub">Gold: <b class="hd gold" id="gold">0</b></div>
+  </div>
+
+  <div class="win" style="margin-top:36px"><span class="title">ATTRIBUTES</span>
+    <div class="stats" id="stats"></div>
+    <div class="sub" style="margin-top:10px">Points available: <b id="pts" class="hd" style="color:var(--text)">0</b></div>
+  </div>
+
+  <div class="win" style="margin-top:36px"><span class="title">DAILY QUEST</span>
+    <div class="sub" id="qhead"></div>
+    <div id="quests"></div>
+    <form id="add">
+      <input id="qt" placeholder="New quest" maxlength="60" required aria-label="Quest name">
+      <button type="submit">Add</button>
+      <div class="row2">
+        <select id="qs" aria-label="Stat gained"></select>
+        <select id="qx" aria-label="XP reward"><option value="10">10 XP</option><option value="20" selected>20 XP</option><option value="40">40 XP</option><option value="80">80 XP</option></select>
+      </div>
+    </form>
+  </div>
+
+  <div class="win" style="margin-top:36px"><span class="title">SHOP</span>
+    <div class="sub">Quests earn gold equal to their XP. Spend it on rewards.</div>
+    <div id="shop"></div>
+    <form id="sform">
+      <input id="sn" placeholder="New reward" maxlength="40" required aria-label="Reward name">
+      <button type="submit">Add</button>
+      <div class="row2"><input id="sc" type="number" min="1" max="1000" value="50" required aria-label="Cost in gold"></div>
+    </form>
+  </div>
+
+  <div class="win" style="margin-top:36px"><span class="title">INVENTORY</span>
+    <div id="inv"></div>
+  </div>
+
+  <div class="foot">
+    <button id="newday">End day</button>
+    <button id="mute">Sound: on</button>
+    <button id="install">Install app</button>
+    <button id="reset" class="penalty">Reset System</button>
+  </div>
+</div>
+
+<div id="alert" class="win" role="alert"></div>
+
+<script>
+var STATS=["Strength","Agility","Vitality","Intelligence","Sense"];
+var RANKS=[[1,"E-Rank"],[10,"D-Rank"],[20,"C-Rank"],[35,"B-Rank"],[50,"A-Rank"],[75,"S-Rank"]];
+var TITLES=[[1,"Player"],[10,"Awakened"],[20,"Hunter"],[35,"Elite Hunter"],[50,"Shadow Monarch"]];
+function fresh(){return{name:"PLAYER",lvl:1,xp:0,pts:0,stats:{Strength:10,Agility:10,Vitality:10,Intelligence:10,Sense:10},
+quests:[{t:"Study for 2 hours",s:"Intelligence",x:40,d:0},{t:"Workout 30 minutes",s:"Strength",x:20,d:0},{t:"Walk or run 3 km",s:"Vitality",x:20,d:0},{t:"Sleep before 11 pm",s:"Agility",x:20,d:0}],streak:0,gold:0,shop:defShop(),inv:[]}}
+function defShop(){return[{n:"Evening free time (1 hr)",c:100},{n:"TV time (1 episode)",c:60},{n:"Gaming (30 min)",c:80},{n:"Snack or treat",c:40},{n:"Sleep in (1 hr)",c:120}]}
+var S;
+try{S=JSON.parse(localStorage.getItem("system")||"null")}catch(e){S=null}
+if(!S||!S.stats)S=fresh();
+if(S.gold==null)S.gold=0;if(!S.shop)S.shop=defShop();if(!S.inv)S.inv=[];
+function save(){try{localStorage.setItem("system",JSON.stringify(S))}catch(e){}}
+var AC=null,MUTE=false;try{MUTE=localStorage.getItem("sysmute")=="1"}catch(e){}
+function tone(f,s,d,ty,v){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+s;o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
+function sfx(k){if(MUTE)return;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume();
+var P={click:[[880,0,.07,"square"]],quest:[[660,0,.12,"triangle"],[990,.1,.2,"triangle"]],lvl:[[523,0,.15,"square"],[659,.12,.15,"square"],[784,.24,.15,"square"],[1047,.36,.4,"square"]],coin:[[1318,0,.08,"square"],[1760,.08,.25,"square"]],use:[[440,0,.1,"sine"],[880,.1,.3,"sine"]],bad:[[220,0,.2,"sawtooth"],[150,.18,.35,"sawtooth"]]};
+(P[k]||[]).forEach(function(a){tone(a[0],a[1],a[2],a[3])})}catch(e){}}
+function need(l){return 50+l*25}
+function pick(tbl,l){var r=tbl[0][1];tbl.forEach(function(a){if(l>=a[0])r=a[1]});return r}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function notice(head,body){var a=document.getElementById("alert");a.innerHTML='<div class="hd">['+esc(head)+']</div><div>'+esc(body)+'</div>';a.className="win on";clearTimeout(notice.t);notice.t=setTimeout(function(){a.className="win"},3200)}
+document.getElementById("alert").onclick=function(){this.className="win"};
+function gain(x){S.gold+=x;S.xp+=x;var up=0;while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;S.pts+=3;up++}
+if(up){setTimeout(function(){sfx("lvl")},350);notice("LEVEL UP","You are now level "+S.lvl+". +"+(3*up)+" attribute points.")}}
+function render(){
+document.getElementById("name").value=S.name;
+document.getElementById("lvl").textContent=S.lvl;
+document.getElementById("rank").textContent="Rank: "+pick(RANKS,S.lvl);
+document.getElementById("title").textContent="Title: "+pick(TITLES,S.lvl)+" | Streak: "+S.streak+" day"+(S.streak==1?"":"s");
+var n=need(S.lvl);document.getElementById("xpbar").style.width=(S.xp/n*100)+"%";
+document.getElementById("xptext").textContent="XP "+S.xp+" / "+n;
+document.getElementById("pts").textContent=S.pts;
+document.getElementById("gold").textContent=S.gold;
+renderShop();
+var st=document.getElementById("stats");st.innerHTML="";
+STATS.forEach(function(k){var d=document.createElement("div");d.className="stat";
+d.innerHTML='<span>'+k+'</span><span><b>'+S.stats[k]+'</b><button aria-label="Add point to '+k+'" '+(S.pts?'':'disabled')+'>+</button></span>';
+d.querySelector("button").onclick=function(){if(S.pts>0){S.pts--;S.stats[k]++;sfx("click");save();render()}};st.appendChild(d)});
+var done=S.quests.filter(function(q){return q.d}).length;
+document.getElementById("qhead").textContent="Goal: complete all quests. "+done+" / "+S.quests.length+" done.";
+var qs=document.getElementById("quests");qs.innerHTML="";
+if(!S.quests.length)qs.innerHTML='<div class="sub">No quests yet. Add one below.</div>';
+S.quests.forEach(function(q,i){var d=document.createElement("div");d.className="q"+(q.d?" done":"");
+d.innerHTML='<button class="chk" aria-label="Toggle quest">'+(q.d?"✓":"")+'</button><span class="t">'+esc(q.t)+' <span class="sub">('+esc(q.s)+')</span></span><span class="xp">+'+q.x+'</span><button class="x" aria-label="Delete quest">✕</button>';
+d.querySelector(".chk").onclick=function(){if(!q.d){q.d=1;S.stats[q.s]=(S.stats[q.s]||10);sfx("quest");gain(q.x);if(S.quests.every(function(z){return z.d}))notice("QUEST COMPLETE","All daily quests cleared. Press End day to lock in your streak.");else notice("QUEST UPDATE","Completed: "+q.t+". +"+q.x+" XP.")}
+else{q.d=0;S.xp=Math.max(0,S.xp-q.x);S.gold=Math.max(0,S.gold-q.x);sfx("click")}save();render()};
+d.querySelector(".x").onclick=function(){S.quests.splice(i,1);save();render()};qs.appendChild(d)})}
+function renderShop(){
+var sh=document.getElementById("shop");sh.innerHTML="";
+S.shop.forEach(function(it,i){var d=document.createElement("div");d.className="q";
+d.innerHTML='<span class="t">'+esc(it.n)+'</span><span class="xp">'+it.c+' G</span><button class="buy"'+(S.gold<it.c?' disabled':'')+'>Buy</button><button class="x" aria-label="Remove reward">✕</button>';
+d.querySelector(".buy").onclick=function(){if(S.gold>=it.c){S.gold-=it.c;S.inv.push(it.n);sfx("coin");notice("PURCHASE","Bought: "+it.n+" for "+it.c+" gold.");save();render()}};
+d.querySelector(".x").onclick=function(){S.shop.splice(i,1);save();render()};sh.appendChild(d)});
+var iv=document.getElementById("inv");iv.innerHTML=S.inv.length?"":'<div class="sub">Empty. Buy a reward from the shop.</div>';
+S.inv.forEach(function(n,i){var d=document.createElement("div");d.className="q";
+d.innerHTML='<span class="t">'+esc(n)+'</span><button class="use">Use</button>';
+d.querySelector(".use").onclick=function(){S.inv.splice(i,1);sfx("use");notice("ITEM USED","Enjoy: "+n);save();render()};iv.appendChild(d)})}
+document.getElementById("sform").onsubmit=function(e){e.preventDefault();var n=document.getElementById("sn"),c=document.getElementById("sc");
+S.shop.push({n:n.value.trim(),c:Math.max(1,Math.min(1000,+c.value||50))});n.value="";sfx("click");save();render()};
+function muteLbl(){document.getElementById("mute").textContent="Sound: "+(MUTE?"off":"on")}
+document.getElementById("mute").onclick=function(){MUTE=!MUTE;try{localStorage.setItem("sysmute",MUTE?"1":"0")}catch(e){}muteLbl();sfx("click")};
+muteLbl();
+var sel=document.getElementById("qs");STATS.forEach(function(k){var o=document.createElement("option");o.textContent=k;sel.appendChild(o)});
+document.getElementById("add").onsubmit=function(e){e.preventDefault();var t=document.getElementById("qt");
+S.quests.push({t:t.value.trim(),s:sel.value,x:+document.getElementById("qx").value,d:0});t.value="";save();render()};
+document.getElementById("name").onchange=function(){S.name=this.value.trim().toUpperCase()||"PLAYER";save();render()};
+document.getElementById("newday").onclick=function(){var all=S.quests.length&&S.quests.every(function(q){return q.d});
+if(all){S.streak++;sfx("lvl");notice("DAY CLEARED","Streak: "+S.streak+" days. Quests have reset.")}
+else{var p=Math.min(S.xp,20);S.xp-=p;S.streak=0;sfx("bad");notice("PENALTY","Quests incomplete. -"+p+" XP. Streak reset.")}
+S.quests.forEach(function(q){q.d=0});save();render()};
+document.getElementById("reset").onclick=function(){var b=this;if(b.dataset.arm){S=fresh();save();render();b.textContent="Reset System";delete b.dataset.arm}
+else{b.dataset.arm=1;b.textContent="Tap again to erase all";setTimeout(function(){b.textContent="Reset System";delete b.dataset.arm},3000)}};
+render();
+var DP=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=e});
+window.addEventListener("appinstalled",function(){DP=null;document.getElementById("install").style.display="none";notice("INSTALLED","The System is on your home screen.")});
+(function(){var b=document.getElementById("install");
+if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone){b.style.display="none";return}
+b.onclick=function(){if(DP){DP.prompt();DP.userChoice.then(function(){DP=null})}
+else{var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);notice("INSTALL",ios?"Tap the Share button, then Add to Home Screen.":"Open the browser menu and choose Install app or Add to Home screen.")}}})();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
