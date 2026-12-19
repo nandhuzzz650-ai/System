@@ -1,5 +1,5 @@
-const CACHE = "the-system-v2";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CACHE = "the-system-v3";
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
@@ -11,7 +11,6 @@ self.addEventListener("activate", e => {
   self.clients.claim();
 });
 
-// Cache first, then network. Fonts and other new files are cached as they are fetched.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   e.respondWith(
