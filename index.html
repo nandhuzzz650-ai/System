@@ -55,6 +55,29 @@ nav button.on{color:#fff;background:rgba(63,169,255,.25);box-shadow:inset 0 3px 
 #alert{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(92vw,420px);z-index:40;display:none;text-align:center;margin:0}
 #alert.on{display:block}
 .timer{font-family:Orbitron,sans-serif;font-size:38px;text-align:center;text-shadow:0 0 12px var(--glow)}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes gr{from{transform:scaleY(0)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes fk{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.14) rotate(3deg)}}
+@keyframes cf{to{transform:translate(var(--dx),calc(var(--dy) + 360px)) rotate(540deg);opacity:0}}
+@keyframes fy{to{transform:translateY(-70px);opacity:0}}
+@keyframes lv{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{box-shadow:0 0 4px var(--glow)}50%{box-shadow:0 0 16px var(--line)}}
+#ov .win,#main.fade .win{animation:in .5s both}
+#main.fade .win:nth-child(2){animation-delay:.07s}#main.fade .win:nth-child(3){animation-delay:.14s}#main.fade .win:nth-child(4){animation-delay:.21s}#main.fade .win:nth-child(5){animation-delay:.28s}
+.bar{overflow:hidden}.bar i{position:relative}.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:sh 2.2s infinite}
+rect.b{transform-box:fill-box;transform-origin:bottom;animation:gr .7s ease both}
+.pop .chk{animation:pop .45s}
+.fl{display:inline-block;font-size:26px;filter:grayscale(1) opacity(.4)}.fl.on{filter:none;animation:fk 1.2s infinite ease-in-out}.fl.pop{animation:pop .7s}
+.bigf{font-size:70px;text-align:center;animation:fk 1.2s infinite}.fx{animation:spin 6s linear infinite}
+.cf{position:fixed;width:7px;height:7px;z-index:50;pointer-events:none;animation:cf 1.1s ease-out forwards}
+.ft{position:fixed;z-index:50;pointer-events:none;font-family:Orbitron,sans-serif;font-size:16px;color:var(--gold);text-shadow:0 0 8px var(--gold);animation:fy .9s ease-out forwards}
+.lvfx{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;pointer-events:none;background:radial-gradient(circle,rgba(63,169,255,.35),transparent 65%);animation:lv 2.4s both}
+.lvfx b{display:block;font-family:Orbitron,sans-serif;font-size:60px;text-shadow:0 0 30px var(--line)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.wk div{padding:6px 0;border:1px solid rgba(63,169,255,.3)}.wk .td{animation:glow 2s infinite;border-color:var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -77,12 +100,13 @@ var KP=["Kerala Renaissance and Reformers","Travancore History","Kerala Rivers a
 var BODY=[["Push-ups",12],["Bodyweight squats",20],["Burpees",10],["Lunges per leg",12],["Mountain climbers",30],["Plank seconds",40],["Jumping jacks",40],["Glute bridges",20]];
 var DUMB=[["Goblet squats",12],["Floor press",10],["One-arm rows",12],["Shoulder press",10],["Bicep curls",12],["Romanian deadlifts",12],["Dumbbell lunges",10],["Tricep extensions",12]];
 function defPerm(){return[["Duolingo: French",5],["Duolingo: Chess",5],["Duolingo: Maths",5],["Duolingo: Music",5],["Walk 10,000 steps",30],["Current affairs for UPSC",10],["Current affairs for Kerala PSC",10],["Read Thozhil Vartha, 10 pages",20],["Read UPSC article, 10 pages",20],["Finish all Anki review cards",10],["Finish all Anki due cards",10]].map(function(a,i){return{id:"p"+i,t:a[0],x:a[1]}})}
-function defShop(){return[{n:"Evening free time (1 hr)",c:100},{n:"TV time (1 episode)",c:60},{n:"Gaming (30 min)",c:80},{n:"Snack or treat",c:40},{n:"Sleep in (1 hr)",c:120}]}
+function defShop(){return[{n:"Streak Freeze (saves a lost streak)",c:150,k:"fz"},{n:"Evening free time (1 hr)",c:100},{n:"TV time (1 episode)",c:60},{n:"Gaming (30 min)",c:80},{n:"Snack or treat",c:40},{n:"Sleep in (1 hr)",c:120}]}
 function fresh(){var o={};try{o=JSON.parse(localStorage.getItem("system")||"{}")||{}}catch(e){}
 return{name:o.name&&o.name!="PLAYER"?o.name:"",lvl:o.lvl||1,xp:o.xp||0,pts:o.pts||0,gold:o.gold||0,stats:o.stats||{Strength:10,Agility:10,Vitality:10,Intelligence:10,Sense:10},shop:o.shop||defShop(),inv:o.inv||[],
 perm:defPerm(),streak:0,best:0,start:today(),day:today(),done:{},roll:[],hist:{},plan:{},focus:0,seen:{},tab:"q"}}
 var S;try{S=JSON.parse(localStorage.getItem("sys2")||"null")}catch(e){S=null}
 if(!S||!S.perm)S=fresh();
+S.fz=S.fz||0;S.frozen=!!S.frozen;if(!S.shop.some(function(i){return i.k=="fz"}))S.shop.unshift({n:"Streak Freeze (saves a lost streak)",c:150,k:"fz"});
 function save(){try{localStorage.setItem("sys2",JSON.stringify(S))}catch(e){}}
 var AC=null,MUTE=false;try{MUTE=localStorage.getItem("sysmute")=="1"}catch(e){}
 function tone(f,s,d,ty){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+s;o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
@@ -91,11 +115,16 @@ var P={click:[[880,0,.07,"square"]],quest:[[660,0,.12,"triangle"],[990,.1,.2,"tr
 (P[k]||[]).forEach(function(a){tone(a[0],a[1],a[2],a[3])})}catch(e){}}
 function notice(h,b){var a=$("alert");a.innerHTML='<div class="hd">['+esc(h)+']</div><div>'+esc(b)+'</div>';a.className="win on";clearTimeout(notice.t);notice.t=setTimeout(function(){a.className="win"},3200)}
 $("alert").onclick=function(){this.className="win"};
+var lastStreak=S.streak,lastPop=null;
+function burst(x,y,n){for(var i=0;i<n;i++){var e=document.createElement("i");e.className="cf";e.style.left=x+"px";e.style.top=y+"px";e.style.background=rnd(["#3fa9ff","#6fd0ff","#ffd25a","#4dffb0","#fff"]);e.style.setProperty("--dx",(Math.random()*320-160)+"px");e.style.setProperty("--dy",(-Math.random()*240-20)+"px");document.body.appendChild(e);setTimeout(function(el){el.remove()},1200,e)}}
+function floatTxt(x,y,t){var e=document.createElement("div");e.className="ft";e.textContent=t;e.style.left=(x-30)+"px";e.style.top=(y-20)+"px";document.body.appendChild(e);setTimeout(function(){e.remove()},900)}
+function lvfx(l,p){var e=document.createElement("div");e.className="lvfx";e.innerHTML='<div><div class="sub">LEVEL UP</div><b>'+l+'</b><div class="gold hd">+'+p+' POINTS</div></div>';document.body.appendChild(e);burst(innerWidth/2,innerHeight/2,70);setTimeout(function(){e.remove()},2400)}
+function fade(){var m=$("main");m.className="";void m.offsetWidth;m.className="fade";setTimeout(function(){m.className=""},900)}
 function need(l){return 200+l*80}
 function pick(t,l){var r=t[0][1];t.forEach(function(a){if(l>=a[0])r=a[1]});return r}
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
 function gain(x){S.xp+=x;S.gold+=x;var up=0;while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;S.pts+=3;up++}
-if(up){setTimeout(function(){sfx("lvl")},350);notice("LEVEL UP","You are now level "+S.lvl+". +"+3*up+" attribute points.")}}
+if(up){setTimeout(function(){sfx("lvl")},350);lvfx(S.lvl,3*up)}}
 function wo(pool,key,day,rounds){var p=S.plan[key]=S.plan[key]||{},dw=new Date(day+"T12:00:00").getDay();
 if(!p[dw])p[dw]=pool.slice().sort(function(){return Math.random()-.5}).slice(0,3).map(function(e){return e[0]});
 var w=Math.floor((new Date(day)-new Date(S.start))/6048e5),b=2*(w%4);
@@ -104,18 +133,21 @@ function gen(day){S.roll=[{id:"r1",t:"UPSC topic: "+rnd(UP),x:30},{id:"r2",t:"Ke
 function all(){return S.perm.concat(S.roll)}
 function rec(){var n=0,x=0;all().forEach(function(q){if(S.done[q.id]){n++;x+=q.x}});var h=S.hist[S.day]=S.hist[S.day]||{};h.d=n;h.t=all().length;h.x=x}
 function finalize(day){var h=S.hist[day]=S.hist[day]||{d:0,t:S.perm.length+4,x:0};if(h.f)return;h.f=1;
-if(h.d>=h.t){S.streak++;h.p=0}else{S.xp-=50;S.gold-=50;h.p=1;if(h.t-h.d>=5)S.streak=0}
-S.best=Math.max(S.best,S.streak)}
+var d=h.d,p=d>=h.t?0:d>10?10:d>=5?25:75,was=S.frozen,rs=0,fz=0;S.frozen=false;
+if(was&&d<=10&&d<h.t){if(S.fz>0){S.fz--;fz=2}else rs=1}
+else if(d>10||d>=h.t)S.streak++;
+else if(S.streak>0){if(d>=5){fz=1;S.frozen=true}else if(S.fz>0){S.fz--;fz=2}else rs=1}
+if(rs)S.streak=0;h.rs=rs;h.fz=fz;h.p=p;S.xp-=p;S.gold-=p;S.best=Math.max(S.best,S.streak)}
 function roll(){var t=today();if(S.day>t)S.day=t;if(S.day<addD(t,-30))S.day=addD(t,-30);
 rec();while(S.day<t){finalize(S.day);S.day=addD(S.day,1);S.done={};S.roll=[]}
 if(!S.roll.length)gen(S.day);rec();save()}
 roll();
 function pct(h){return h&&h.t?Math.round(h.d/h.t*100):0}
 function bars(v,l,h){h=h||110;var w=300,n=v.length,bw=w/n,s='<svg viewBox="0 0 300 '+h+'" width="100%" role="img">';
-v.forEach(function(p,i){var bh=Math.max(2,p/100*h*.72);s+='<rect x="'+(i*bw+bw*.15)+'" y="'+(h-18-bh)+'" width="'+bw*.7+'" height="'+bh+'" fill="'+(p>=100?"#4dffb0":"#3fa9ff")+'" opacity="'+(p?.9:.25)+'"/>';
+v.forEach(function(p,i){var bh=Math.max(2,p/100*h*.72);s+='<rect class="b" x="'+(i*bw+bw*.15)+'" y="'+(h-18-bh)+'" width="'+bw*.7+'" height="'+bh+'" fill="'+(p>=100?"#4dffb0":"#3fa9ff")+'" opacity="'+(p?.9:.25)+'"/>';
 if(l[i])s+='<text x="'+(i*bw+bw/2)+'" y="'+(h-4)+'" font-size="10" fill="#7fa6cc" text-anchor="middle">'+l[i]+'</text>'});return s+'</svg>'}
 function range(from,n){var o=[];for(var i=0;i<n;i++)o.push(addD(from,i));return o}
-function sum(days){var r={d:0,t:0,x:0,p:0,f:0};days.forEach(function(d){var h=S.hist[d];if(h){r.d+=h.d;r.t+=h.t;r.x+=h.x;r.p+=h.p||0;if(h.d>=h.t)r.f++}});return r}
+function sum(days){var r={d:0,t:0,x:0,p:0,f:0};days.forEach(function(d){var h=S.hist[d];if(h){r.d+=h.d;r.t+=h.t;r.x+=h.x;r.p+=h.p?1:0;if(h.d>=h.t)r.f++}});return r}
 function kp(a,b,c){return'<div class="kpi"><b class="'+(c||"")+'">'+a+'</b><span class="sub">'+b+'</span></div>'}
 var queue=[];
 function step(){var o=$("ov");if(!queue.length){o.className="";S.seen.rep=today();save();render();return}
@@ -126,7 +158,8 @@ function brief(replay){var t=today(),y=addD(t,-1),L=["M","T","W","T","F","S","S"
 if(!S.name)queue.push('<div class="win"><span class="title">SYSTEM</span><div class="big">Player registration</div><input id="nin" placeholder="Enter your name" maxlength="20" aria-label="Your name"><div class="row"><button style="flex:1" id="nameok">Confirm</button></div></div>');
 queue.push(card("NOTICE",'<div class="big" id="wl">Welcome, Master</div><div class="sub">The System is ready. '+(S.streak?"Streak: "+S.streak+" days.":"Begin a new streak today.")+'</div>'));
 var yh=S.hist[y];
-if((replay||S.seen.rep!=t)&&yh)queue.push(card("YESTERDAY",'<div class="g2">'+kp(yh.d+" / "+yh.t,"quests done",yh.d>=yh.t?"ok":"")+kp(pct(yh)+"%","completion")+kp((yh.x||0)+" XP","earned","gold")+kp(yh.p?"-50 / -50":"None","XP / gold penalty",yh.p?"bad":"ok")+'</div><div class="sub" style="margin-top:10px">'+(yh.d>=yh.t?"Perfect day. Streak extended.":yh.t-yh.d>=5?"5 or more missed. Streak was reset.":"Streak kept, but a penalty applied.")+'</div>'));
+if((replay||S.seen.rep!=t)&&yh){var msg=yh.d>=yh.t?"Perfect day. Streak extended.":yh.rs?"Streak lost. Start a new one today.":yh.fz==2?"A Streak Freeze protected your streak.":yh.fz==1?"Streak frozen. Do 11 or more quests today to keep it.":"Good day. Streak continues.";
+queue.push(card("YESTERDAY",'<div class="bigf'+(yh.fz==1?" fx":"")+'">'+(yh.rs?"&#128148;":yh.fz?"&#10052;":"&#128293;")+'</div><div class="big" style="text-align:center">'+S.streak+' day streak</div><div class="g2">'+kp(yh.d+" / "+yh.t,"quests done",yh.d>=yh.t?"ok":"")+kp(pct(yh)+"%","completion")+kp((yh.x||0)+" XP","earned","gold")+kp(yh.p?"-"+yh.p:"None","XP and gold",yh.p?"bad":"ok")+'</div><div class="sub" style="margin-top:10px">'+msg+'</div>'))}
 var w0=mon(t),pw=addD(w0,-7);
 if((replay||S.seen.wk!=w0)&&sum(range(pw,7)).t){var a=sum(range(pw,7)),b=sum(range(addD(pw,-7),7)),dd=a.d-b.d;
 queue.push(card("WEEKLY REPORT",bars(range(pw,7).map(function(d){return pct(S.hist[d])}),L,110)+'<div class="g2">'+kp(a.d,"quests done")+kp(Math.round(a.d/a.t*100)+"%","average")+kp(a.f,"perfect days","ok")+kp((dd>=0?"+":"")+dd,"vs previous week",dd>=0?"ok":"bad")+'</div>'));S.seen.wk=w0}
@@ -139,14 +172,15 @@ var tmr=null,tEnd=0;
 function fmt(s){return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
 function tick(){var r=Math.round((tEnd-Date.now())/1e3);if(r<=0){clearInterval(tmr);tmr=null;S.focus++;gain(10);sfx("quest");notice("FOCUS COMPLETE","Session finished. +10 XP.");save();render();return}
 var e=$("tm");if(e)e.textContent=fmt(r)}
-function qrow(q,extra){var d=S.done[q.id];return'<div class="q'+(d?" done":"")+'"><button class="chk" data-q="'+q.id+'" aria-label="Toggle quest">'+(d?"&#10003;":"")+'</button><span class="t">'+esc(q.t)+'</span><span class="xp">+'+q.x+'</span>'+extra+'</div>'}
+function qrow(q,extra){var d=S.done[q.id];return'<div class="q'+(d?" done":"")+(q.id===lastPop?" pop":"")+'"><button class="chk" data-q="'+q.id+'" aria-label="Toggle quest">'+(d?"&#10003;":"")+'</button><span class="t">'+esc(q.t)+'</span><span class="xp">+'+q.x+'</span>'+extra+'</div>'}
 function render(){var l=S.lvl,n=need(l);
-$("hdr").innerHTML='<div class="top"><div><div class="nm">'+esc(S.name||"PLAYER")+'</div><div class="sub"><span class="gold">'+pick(RANKS,l)+'</span> | '+pick(TITLES,l)+' | Streak '+S.streak+'</div></div><div><div class="lv">'+l+'</div><div class="sub" style="text-align:right">LEVEL</div></div></div><div class="bar"><i style="width:'+Math.max(0,S.xp/n*100)+'%"></i></div><div class="sub">XP <span class="'+(S.xp<0?"bad":"")+'">'+S.xp+'</span> / '+n+' | Gold <b class="'+(S.gold<0?"bad":"gold")+'">'+S.gold+'</b></div>';
-var wl=$("wl");if(wl)wl.textContent="Welcome, Master "+(S.name||"");
+$("hdr").innerHTML='<div class="top"><div><div class="nm">'+esc(S.name||"PLAYER")+'</div><div class="sub"><span class="gold">'+pick(RANKS,l)+'</span> | '+pick(TITLES,l)+'</div></div><div style="text-align:center"><span class="fl'+(S.streak?" on":"")+(S.streak>lastStreak?" pop":"")+(S.frozen?" fx":"")+'">'+(S.frozen?"&#10052;":"&#128293;")+'</span><b class="hd" style="font-size:22px;margin-left:4px">'+S.streak+'</b>'+(S.fz?'<div class="sub">&#10052; x'+S.fz+'</div>':"")+'</div><div><div class="lv">'+l+'</div><div class="sub" style="text-align:right">LEVEL</div></div></div><div class="bar"><i style="width:'+Math.max(0,S.xp/n*100)+'%"></i></div><div class="sub">XP <span class="'+(S.xp<0?"bad":"")+'">'+S.xp+'</span> / '+n+' | Gold <b class="'+(S.gold<0?"bad":"gold")+'">'+S.gold+'</b></div>';
+lastStreak=S.streak;var wl=$("wl");if(wl)wl.textContent="Welcome, Master "+(S.name||"");
 $("nav").innerHTML=[["q","QUESTS"],["s","STATUS"],["h","SHOP"],["t","STATS"]].map(function(a){return'<button data-t="'+a[0]+'" class="'+(S.tab==a[0]?"on":"")+'">'+a[1]+'</button>'}).join("");
 var h="";
 if(S.tab=="q"){var d=all().filter(function(q){return S.done[q.id]}).length,tot=all().length;
-h+='<div class="win"><span class="title">DAILY QUEST</span><div class="sub">'+d+' / '+tot+' done. Miss 1 to 4: -50 XP and -50 gold, streak kept. Miss 5 or more: same penalty and the streak resets.</div><div class="bar"><i style="width:'+d/tot*100+'%"></i></div>';
+h+='<div class="win"><span class="title">STREAK</span><div class="wk">'+range(mon(today()),7).map(function(x){var q=S.hist[x],c="",s;if(x==today()){c="td";s=d>10?"&#128293;":"&#9679;"}else if(x>today()||x<S.start)s="&middot;";else if(!q||!q.f||q.rs)s="&#10006;";else s=q.fz?"&#10052;":"&#128293;";return'<div class="'+c+'"><span class="sub">'+"MTWTFSS"[(new Date(x+"T12:00:00").getDay()+6)%7]+'</span><br>'+s+'</div>'}).join("")+'</div><div class="sub" style="margin-top:8px">'+(S.frozen?"Streak frozen. Do 11 or more quests today to keep it.":d>10?"Today's streak is secured.":"Do "+(11-d)+" more quests to secure today's streak.")+' Freezes owned: '+S.fz+'</div></div>';
+h+='<div class="win"><span class="title">DAILY QUEST</span><div class="sub">'+d+' / '+tot+' done. Penalty in XP and gold: over 10 done -10. 5 to 10 done -25 and the streak freezes. Under 5 done -75 and the streak resets.</div><div class="bar"><i style="width:'+d/tot*100+'%"></i></div>';
 S.perm.forEach(function(q,i){h+=qrow(q,'<button class="x" data-del="'+i+'" aria-label="Delete quest">&#10005;</button>')});h+='</div>';
 h+='<div class="win"><span class="title">ROLLING QUEST</span>'+S.roll.map(function(q){return qrow(q,"")}).join("")+'</div>';
 h+='<div class="win"><span class="title">FOCUS</span>'+(tmr?'<div class="timer" id="tm">'+fmt(Math.max(0,Math.round((tEnd-Date.now())/1e3)))+'</div><div class="row"><button style="flex:1" id="fstop">Give up</button></div>':'<div class="row" style="margin:0"><select id="fmin" aria-label="Minutes"><option value="25">25 min</option><option value="45">45 min</option><option value="60">60 min</option></select><button id="fgo">Start</button></div><div class="sub" style="margin-top:6px">+10 XP per finished session. Sessions so far: '+S.focus+'</div>')+'</div>';
@@ -158,13 +192,13 @@ h+='<div class="win"><span class="title">LAST 7 DAYS</span>'+bars(d7.map(functio
 h+='<div class="win"><span class="title">LAST 30 DAYS</span>'+bars(d30.map(function(d){return pct(S.hist[d])}),d30.map(function(d,i){return i%5==0?d.slice(8):""}))+'<div class="g2">'+kp(b.f,"perfect days","ok")+kp(b.x,"XP earned","gold")+'</div></div>';
 h+='<div class="win"><span class="title">CONSISTENCY</span><div class="heat">'+heat.map(function(d){var p=d>t?-1:pct(S.hist[d]),c=p<0?"transparent":p==0?"rgba(255,93,93,.25)":"rgba(63,169,255,"+(.25+p/140)+")";return'<i style="background:'+c+'" title="'+d+' '+p+'%"></i>'}).join("")+'</div><div class="sub" style="margin-top:6px">Mon to Sun, last 5 weeks. Brighter is better.</div></div>';
 h+='<div class="win"><span class="title">LIFETIME</span><div class="g2">'+kp(S.streak,"current streak")+kp(S.best,"best streak")+kp(tot.f,"perfect days","ok")+kp(tot.d,"quests done")+kp(S.focus,"focus sessions")+kp(tot.p,"penalty days","bad")+'</div><div class="row"><button style="flex:1" id="replay">Replay briefing</button></div></div>'}
-$("main").innerHTML=h}
+$("main").innerHTML=h;lastPop=null}
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||$("ov").className=="on")return;var D=b.dataset,v;
-if(D.t){S.tab=D.t;sfx("click");save();render();window.scrollTo(0,0);return}
-if(D.q){var q=all().filter(function(z){return z.id==D.q})[0];if(!S.done[q.id]){S.done[q.id]=1;sfx("quest");gain(q.x);notice("QUEST UPDATE",q.t.slice(0,40)+" +"+q.x+" XP")}else{delete S.done[q.id];S.xp-=q.x;S.gold-=q.x;sfx("click")}rec()}
+if(D.t){S.tab=D.t;sfx("click");save();render();fade();window.scrollTo(0,0);return}
+if(D.q){var q=all().filter(function(z){return z.id==D.q})[0];if(!S.done[q.id]){S.done[q.id]=1;lastPop=q.id;floatTxt(e.clientX,e.clientY,"+"+q.x+" XP");burst(e.clientX,e.clientY,10);sfx("quest");gain(q.x);notice("QUEST UPDATE",q.t.slice(0,40)+" +"+q.x+" XP")}else{delete S.done[q.id];S.xp-=q.x;S.gold-=q.x;sfx("click")}rec();var hh=S.hist[S.day];if(S.done[q.id]){if(hh.d==11&&hh.t>11){burst(innerWidth/2,innerHeight/3,30);notice("STREAK SECURED","11 quests done. Today keeps your streak alive.")}if(hh.d==hh.t){burst(innerWidth/2,innerHeight/3,60);notice("ALL CLEAR","Every quest done. No penalty today.");sfx("lvl")}}}
 else if(D.del!=null){S.perm.splice(+D.del,1);rec()}
 else if(D.pt){if(S.pts>0){S.pts--;S.stats[D.pt]++;sfx("click")}}
-else if(D.buy!=null){var it=S.shop[+D.buy];if(S.gold>=it.c){S.gold-=it.c;S.inv.push(it.n);sfx("coin");notice("PURCHASE","Bought: "+it.n)}}
+else if(D.buy!=null){var it=S.shop[+D.buy];if(S.gold>=it.c){S.gold-=it.c;if(it.k=="fz")S.fz++;else S.inv.push(it.n);burst(e.clientX,e.clientY,14);sfx("coin");notice("PURCHASE","Bought: "+it.n)}}
 else if(D.rm!=null)S.shop.splice(+D.rm,1);
 else if(D.use!=null){var n=S.inv.splice(+D.use,1)[0];sfx("use");notice("ITEM USED","Enjoy: "+n)}
 else if(b.id=="qadd"){v=$("qt").value.trim();if(!v)return;S.perm.push({id:"c"+Date.now(),t:v,x:+$("qx").value});rec()}
@@ -176,7 +210,7 @@ else if(b.id=="mute"){MUTE=!MUTE;try{localStorage.setItem("sysmute",MUTE?"1":"0"
 else if(b.id=="replay"){brief(true);return}
 else if(b.id=="reset"){if(b.dataset.arm){localStorage.removeItem("sys2");location.reload();return}b.dataset.arm=1;b.textContent="Tap again to erase all";return}
 else return;save();render()});
-render();brief(false);
+render();fade();brief(false);
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
